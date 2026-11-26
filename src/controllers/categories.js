@@ -5,7 +5,7 @@ import { body, validationResult } from "express-validator";
 const categoryValidation = [
     body('name')
         .trim()
-        .notEmpty().withMessage('Title is required')
+        .notEmpty().withMessage('Name is required')
         .isLength({ min: 3, max: 100 }).withMessage('Name must be between 3 and 100 characters'),
 ];
 
