@@ -10,9 +10,14 @@
         </p>
         <p>Username: <%= email %>
         </p>
+        <ul>
+            <% volunteerProjects.forEach(project => { %>
+                <li><%= project.title %> <a href="/un-volunteer/<%= project.project_id %>">Un-Volunteer</a></li>
+            <% }); %>
+        </ul>
         <% if (user && user.role_name==='admin' ) { %>
             <p><a href="/users">Users List</a></p>
-            <% } %>
+        <% } %>
         
         
     </main>

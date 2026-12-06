@@ -74,4 +74,49 @@ const getAllUsers = async () => {
     return result.rows;
     
 }
-export { createUser, authenticateUser, getAllUsers };
+
+
+const addVolunteerToProject = async (user_id, project_id) => {
+    const query = `
+    INSERT INTO project_volunteers (user_id, project_id)
+    VALUES ($1, $2)
+    ON CONFLICT (user_id, project_id) DO NOTHING;
+    `;
+    const queryParams = [user_id, project_id];
+
+    await db.query(query, queryParams);
+}
+
+const removeVolunteerFromProject = async (user_id, project_id) => {
+    const query = `
+    DELETE FROM project_volunteers
+    WHERE user_id = $1
+    AND project_id = $2;
+    `;
+    const queryParams = [user_id, project_id];
+    
+    await db.query(query, queryParams);
+}
+
+const getListOfProjectsPerVolunteer = async (user_id) => {
+    const query = `
+    SELECT
+    sp.project_id,
+    sp.organization_id,
+    sp.title,
+    sp.description,
+    sp.location,
+    sp.date
+    FROM service_projects sp
+    INNER JOIN project_volunteers pv
+    ON sp.project_id = pv.project_id
+    WHERE pv.user_id = $1;
+    `;
+
+    const queryParams = [user_id];
+
+    const response = await db.query(query, queryParams);
+    return response.rows;
+}
+
+export { createUser, authenticateUser, getAllUsers, addVolunteerToProject, removeVolunteerFromProject, getListOfProjectsPerVolunteer };

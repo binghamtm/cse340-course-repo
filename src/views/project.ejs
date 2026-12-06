@@ -15,8 +15,13 @@
                 <% }); %>
         </ul>
         <% if (user && user.role_name==='admin' ) { %>
-        <a href="/assign-categories/<%= projectDetails.project_id %>">Edit Categories</a>
-        <a href="/edit-project/<%= projectDetails.project_id %>">Edit Project</a>
+            <a href="/assign-categories/<%= projectDetails.project_id %>">Edit Categories</a>
+            <a href="/edit-project/<%= projectDetails.project_id %>">Edit Project</a>
+        <% } %>
+        <% if (user && projectDetails.is_volunteered) { %>
+            <p><a href="/un-volunteer/<%= projectDetails.project_id %>">Click to Un-Volunteer</a></p>
+        <% } else if (user) { %>
+            <p><a href="/volunteer/<%= projectDetails.project_id %>">Click to Volunteer</a></p>
         <% } %>
     </main>
         <%- include('partials/footer') %>

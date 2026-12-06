@@ -1,5 +1,5 @@
 import bcrypt from 'bcrypt';
-import { createUser, authenticateUser, getAllUsers } from '../models/users.js';
+import { createUser, authenticateUser, getAllUsers, addVolunteerToProject, removeVolunteerFromProject, getListOfProjectsPerVolunteer } from '../models/users.js';
 
 const showUserRegistrationForm = (req, res) => {
     res.render('register', { title: 'Register' });
@@ -74,10 +74,10 @@ const requireLogin = (req, res, next) => {
 };
 
 
-const showDashboard = (req, res) => {
+const showDashboard = async (req, res) => {
     const user = req.session.user;
-    
-    res.render('dashboard', { title: 'dashboard', name: user.name, email: user.email });
+    const projectsVolunteeredFor = await getListOfProjectsPerVolunteer(user.user_id);
+    res.render('dashboard', { title: 'dashboard', name: user.name, email: user.email, volunteerProjects: projectsVolunteeredFor });
 }
 
 /**
@@ -111,4 +111,46 @@ const showUsersPage = async (req, res) => {
     res.render('users', { title: 'Users', users: usersList });
 }
 
-export { showUserRegistrationForm, processUserRegistrationForm, showLoginForm, processLoginForm, processLogout, requireLogin, showDashboard, requireRole, showUsersPage };
+const processAddVolunteerToProject = async (req, res) => {
+    const userId = req.session.user.user_id;
+    const projectId = Number(req.params.project_id);
+
+    if (!Number.isInteger(projectId) || projectId < 1) {
+        req.flash('error', 'Invalid project.');
+        return res.redirect('/projects');
+    }
+
+    try {
+        await addVolunteerToProject(userId, projectId);
+        req.flash('success', 'You are now volunteering for this project.');
+    } catch (error) {
+        console.error('Error volunteering for project:', error);
+        req.flash('error', 'Could not volunteer for this project.');
+    }
+
+    res.redirect(`/project/${projectId}`);
+}
+
+const processRemoveVolunteerFromProject = async (req, res) => {
+    const userId = req.session.user.user_id;
+    const projectId = Number(req.params.project_id);
+
+    if (!Number.isInteger(projectId) || projectId < 1) {
+        req.flash('error', 'Invalid project.');
+        return res.redirect('/projects');
+    }
+
+    try {
+        await removeVolunteerFromProject(userId, projectId);
+        req.flash('success', 'You are no longer volunteering for this project.');
+    } catch (error) {
+        console.error('Error removing volunteer from project:', error);
+        req.flash('error', 'Could not update your volunteer status.');
+    }
+
+    res.redirect(`/project/${projectId}`);
+}
+
+
+
+export { showUserRegistrationForm, processUserRegistrationForm, showLoginForm, processLoginForm, processLogout, requireLogin, showDashboard, requireRole, showUsersPage, processAddVolunteerToProject, processRemoveVolunteerFromProject };

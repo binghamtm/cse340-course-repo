@@ -52,17 +52,23 @@ const getUpcomingProjects = async (number_of_projects) => {
     return result.rows;
 };
 
-const getProjectDetails = async (id) => {
+const getProjectDetails = async (project_id, user_id = null) => {
     const query = `
         SELECT p.project_id, p.organization_id, p.title, p.description,
-               p.location, p.date, o.name AS organization_name
+               p.location, p.date, o.name AS organization_name,
+               EXISTS (
+                   SELECT 1
+                   FROM project_volunteers pv
+                   WHERE pv.project_id = p.project_id
+                     AND pv.user_id = $2
+               ) AS is_volunteered
         FROM service_projects AS p
         LEFT JOIN organization AS o
             ON p.organization_id = o.organization_id
         WHERE p.project_id = $1;
     `;
 
-    const queryParams = [id];
+    const queryParams = [project_id, user_id];
     const result = await db.query(query, queryParams);
 
     return result.rows[0];

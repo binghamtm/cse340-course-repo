@@ -32,8 +32,9 @@ const showProjectsPage = async (req, res) => {
 };
 
 const showProjectDetailsPage = async (req, res) => {
+    const user_id = req.session?.user?.user_id ?? null;
     const projectId = req.params.id;
-    const projectDetails = await getProjectDetails(projectId);
+    const projectDetails = await getProjectDetails(projectId, user_id);
     const projectCategories = await getCatetoriesForProject(projectId);
     const title = 'Project Details';
 
